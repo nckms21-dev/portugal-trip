@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>선물 카탈로그</title>
+<style>
+  /*
+   * Look candidates:
+   * 1. Warm stone & travertine boutique showroom shelf (soft sand-ivory ground, espresso ink, quiet editorial spacing)
+   * 2. Deep emerald velvet jewelry tray (dark forest ground, brushed brass hairlines)
+   * 3. Glossy fashion magazine spread (stark paper white, high-contrast black editorial grid)
+   * Chosen: Warm stone & travertine boutique lookbook — fitting a thoughtful department store gift selection
+   * (outerwear, cashmere scarves, silver necklaces, sunglasses) without price tags, serene in both light and dark mode.
+   */
+
+  :root {
+    --bg: #F4F0EA;
+    --surface: #FDFBF7;
+    --surface-img: #FFFFFF;
+    --ink: #241F1C;
+    --ink-muted: #70665E;
+    --line: rgba(36, 31, 28, 0.10);
+    --accent: #7A4B3A;
+    --accent-soft: rgba(122, 75, 58, 0.10);
+    --heart: #C24B42;
+    --shadow: 0 6px 22px rgba(36, 31, 28, 0.05);
+    --modal-bg: rgba(24, 20, 18, 0.56);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171412;
+      --surface: #221E1B;
+      --surface-img: #2A2521;
+      --ink: #F2ECE4;
+      --ink-muted: #A99E93;
+      --line: rgba(242, 236, 228, 0.11);
+      --accent: #D7A88E;
+      --accent-soft: rgba(215, 168, 142, 0.14);
+      --heart: #E26A60;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --modal-bg: rgba(10, 9, 8, 0.72);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .hero {
+    padding: 8px 2px 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-family: 'Hahmlet', Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(24px, 4.5vw, 32px);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .hero-count {
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .hero-sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  /* Category filter strip */
+  .filters-wrap {
+    min-width: 0;
+    margin: 0 -16px 20px;
+    padding: 0 16px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+
+  .filter-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .filter-btn:active { transform: scale(0.97); }
+
+  .filter-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .filter-btn .badge {
+    font-size: 12px;
+    opacity: 0.78;
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (min-width: 680px) {
+    .wrap { padding: 28px 28px calc(48px + env(safe-area-inset-bottom)); }
+    .filters-wrap { margin: 0 0 24px; padding: 0; }
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  @media (min-width: 980px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 22px;
+    }
+  }
+
+  /* Item Card */
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+
+  .card:active {
+    transform: scale(0.985);
+  }
+
+  .thumb-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  .thumb-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+
+  .card:hover .thumb-box img {
+    transform: scale(1.03);
+  }
+
+  .fav-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.88);
+    color: #8B8178;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    z-index: 2;
+  }
+
+  .fav-btn:active { transform: scale(0.9); }
+
+  .fav-btn.is-fav {
+    color: var(--heart);
+    background: #FFFFFF;
+  }
+
+  .fav-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+  }
+
+  .fav-btn.is-fav svg {
+    fill: currentColor;
+  }
+
+  .card-body {
+    padding: 12px 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .brand {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .name {
+    margin: 0;
+    font-family: 'Hahmlet', Georgia, serif;
+    font-weight: 500;
+    font-size: 14.5px;
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .note {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    line-height: 1.42;
+  }
+
+  /* Empty state */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--ink-muted);
+    font-size: 15px;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+  }
+
+  /* Modal / Detail Sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--modal-bg);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 0;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  @media (min-width: 680px) {
+    .modal-backdrop {
+      align-items: center;
+      padding: 24px;
+    }
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    background: var(--surface);
+    border-radius: 22px 22px 0 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (min-width: 680px) {
+    .modal-sheet {
+      border-radius: 20px;
+    }
+  }
+
+  .modal-img-wrap {
+    position: relative;
+    background: #FFFFFF;
+    width: 100%;
+    height: min(46vh, 380px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .modal-img-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(36, 31, 28, 0.12);
+    background: rgba(255, 255, 255, 0.92);
+    color: #241F1C;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .modal-content {
+    padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  .modal-cat {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .modal-brand {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .modal-title {
+    margin: 4px 0 8px;
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .modal-desc {
+    margin: 0 0 18px;
+    font-size: 14.5px;
+    color: var(--ink-muted);
+    line-height: 1.58;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .modal-fav-btn {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .modal-fav-btn.is-fav {
+    background: var(--heart);
+    color: #FFFFFF;
+    border-color: var(--heart);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <h1>Gift Lookbook</h1>
+      <span class="hero-count" id="heroCount">12 items</span>
+    </div>
+    <p class="hero-sub">마음에 드는 아이템은 하트를 눌러 따로 모아볼 수 있어요.</p>
+  </header>
+
+  <div class="filters-wrap">
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-img-wrap">
+      <img id="modalImg" src="" alt="">
+      <button class="modal-close" id="modalClose" aria-label="닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-content">
+      <div class="modal-cat" id="modalCat"></div>
+      <div class="modal-brand" id="modalBrand"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions">
+        <button class="modal-fav-btn" id="modalFavBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span id="modalFavText">찜하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ITEMS = [
+    {
+      id: "tiffany-circle",
+      category: "목걸이",
+      brand: "Tiffany & Co.",
+      name: "1837™ 서클 펜던트 (M)",
+      short: "스털링 실버 · 클래식 원형 각인",
+      desc: "군더더기 없는 원형 펜던트에 티파니 창립 연도 각인이 들어가, 단정하고 클래식한 룩에 두루 잘 어울려요.",
+      img: "img/tiffany-circle.jpg"
+    },
+    {
+      id: "tiffany-teardrop",
+      category: "목걸이",
+      brand: "Tiffany & Co.",
+      name: "엘사 퍼레티™ 티어드롭 펜던트",
+      short: "스털링 실버 · 차분한 물방울 실루엣",
+      desc: "부드러운 물방울 곡선이라 과하지 않고 우아한 느낌으로 매일 편하게 착용하기 좋아요.",
+      img: "img/tiffany-teardrop.jpg"
+    },
+    {
+      id: "ferragamo-scarf",
+      category: "스카프",
+      brand: "Ferragamo",
+      name: "캐시미어 스카프",
+      short: "캐시미어 · 은은한 톤온톤 자수",
+      desc: "부드러운 캐시미어 소재에 자수 로고가 잔잔하게 들어가 있어 코트 위에 깔끔하게 두르기 좋아요.",
+      img: "img/ferragamo-scarf.jpg"
+    },
+    {
+      id: "loewe-scarf",
+      category: "스카프",
+      brand: "LOEWE",
+      name: "모헤어 울 스카프 (라이트 그레이)",
+      short: "모헤어·울 혼방 · 가죽 애너그램 패치",
+      desc: "포근한 모헤어 질감에 브라운 가죽 애너그램 패치가 포인트가 되는 스카프예요.",
+      img: "img/loewe-scarf.jpg"
+    },
+    {
+      id: "burberry-check-scarf",
+      category: "스카프",
+      brand: "Burberry",
+      name: "클래식 체크 캐시미어 스카프",
+      short: "시그니처 아카이브 베이지 체크",
+      desc: "어느 코트나 재킷에도 자연스럽게 어우러지는 버버리 대표 클래식 체크 패턴이에요.",
+      img: "img/burberry-check-scarf.jpg"
+    },
+    {
+      id: "burberry-sand-scarf",
+      category: "스카프",
+      brand: "Burberry",
+      name: "체크 캐시미어 스카프 (샌드)",
+      short: "차분한 샌드 톤 체크",
+      desc: "기존 아카이브 베이지보다 톤이 조금 더 차분하고 밝아 얼굴빛이 화사해 보여요.",
+      img: "img/burberry-sand-scarf.jpg"
+    },
+    {
+      id: "celine-sunglasses",
+      category: "선글라스",
+      brand: "CELINE",
+      name: "트리옹프 06 아시안핏 (CL40226U)",
+      short: "버터플라이 아시안핏 · 골드 로고",
+      desc: "코받침이 높은 아시안핏이라 착용감이 편하고, 옆면 골드 트리옹프 장식이 세련된 포인트가 돼요.",
+      img: "img/celine-sunglasses.jpg"
+    },
+    {
+      id: "dior-sunglasses",
+      category: "선글라스",
+      brand: "DIOR",
+      name: "30Montaigne S10F 아시안핏",
+      short: "블랙 스퀘어 · 골드 CD 힌지",
+      desc: "얼굴형을 크게 가리지 않는 깔끔한 스퀘어 프레임에 옆면 골드 CD 장식이 고급스러워요.",
+      img: "img/dior-sunglasses.jpg"
+    },
+    {
+      id: "barbour-rudson",
+      category: "아우터",
+      brand: "Barbour",
+      name: "러드슨 퀼팅 재킷",
+      short: "클래식 다이아 퀼팅 · 코듀로이 칼라",
+      desc: "가볍고 단정한 실루엣에 코듀로이 칼라가 어우러져 간절기부터 초겨울까지 손이 자주 가는 아우터예요.",
+      img: "img/barbour-rudson.jpg"
+    },
+    {
+      id: "barbour-beadnell",
+      category: "아우터",
+      brand: "Barbour",
+      name: "피티드 비드넬 퀼팅 재킷",
+      short: "여성스러운 피티드 핏 · 타탄 안감",
+      desc: "허리 라인이 살짝 잡혀 있어 단정하게 떨어지고, 소매를 접었을 때 보이는 체크 안감이 멋스러워요.",
+      img: "img/barbour-beadnell.jpg"
+    },
+    {
+      id: "polo-puffer",
+      category: "아우터",
+      brand: "Polo Ralph Lauren",
+      name: "패커블 후드 퍼퍼 재킷",
+      short: "가벼운 다운 퍼퍼 · 깔끔한 데일리",
+      desc: "가볍고 따뜻해서 평소 외출이나 산책할 때 편하게 걸치기 좋은 클래식 패딩이에요.",
+      img: "img/polo-puffer.jpg"
+    },
+    {
+      id: "polo-barn",
+      category: "아우터",
+      brand: "Polo Ralph Lauren",
+      name: "퀼트 반 재킷",
+      short: "코듀로이 칼라 · 클래식 퀼팅",
+      desc: "포근한 퀼팅 원단에 여유 있는 핏이라 니트 위에도 편하게 걸쳐 입을 수 있어요.",
+      img: "img/polo-barn.jpg"
+    }
+  ];
+
+  const CATEGORIES = ["전체", "목걸이", "스카프", "선글라스", "아우터", "찜한 항목"];
+  let currentCategory = sessionStorage.getItem("gift_cat") || "전체";
+  let activeModalId = null;
+
+  function isFav(id) {
+    return localStorage.getItem("gift_fav_" + id) === "1";
+  }
+
+  function toggleFav(id) {
+    const next = !isFav(id);
+    if (next) {
+      localStorage.setItem("gift_fav_" + id, "1");
+    } else {
+      localStorage.removeItem("gift_fav_" + id);
+    }
+    renderFilters();
+    renderGrid();
+    if (activeModalId === id) {
+      syncModalFav(id);
+    }
+  }
+
+  function getFilteredItems() {
+    if (currentCategory === "전체") return ITEMS;
+    if (currentCategory === "찜한 항목") return ITEMS.filter(it => isFav(it.id));
+    return ITEMS.filter(it => it.category === currentCategory);
+  }
+
+  function renderFilters() {
+    const container = document.getElementById("filters");
+    const favCount = ITEMS.filter(it => isFav(it.id)).length;
+    container.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-btn" + (cat === currentCategory ? " active" : "");
+      let count = "";
+      if (cat === "전체") count = ITEMS.length;
+      else if (cat === "찜한 항목") count = favCount;
+      else count = ITEMS.filter(it => it.category === cat).length;
+
+      btn.innerHTML = `<span>${cat}</span><span class="badge">${count}</span>`;
+      btn.addEventListener("click", () => {
+        currentCategory = cat;
+        sessionStorage.setItem("gift_cat", cat);
+        renderFilters();
+        renderGrid();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById("grid");
+    const list = getFilteredItems();
+    document.getElementById("heroCount").textContent = `${list.length}개`;
+    grid.innerHTML = "";
+
+    if (list.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "아직 찜한 아이템이 없어요. 마음에 드는 아이템의 하트를 눌러 보세요.";
+      grid.appendChild(empty);
+      return;
+    }
+
+    list.forEach(item => {
+      const fav = isFav(item.id);
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="thumb-box">
+          <img src="${item.img}" alt="${item.brand} ${item.name}" loading="lazy">
+          <button type="button" class="fav-btn ${fav ? "is-fav" : ""}" aria-label="${item.name} 찜하기">
+            <svg viewBox="0 0 24 24">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="brand">${item.brand}</div>
+          <h3 class="name">${item.name}</h3>
+          <p class="note">${item.short}</p>
+        </div>
+      `;
+
+      const favBtn = card.querySelector(".fav-btn");
+      favBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFav(item.id);
+      });
+
+      card.addEventListener("click", () => openModal(item.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function syncModalFav(id) {
+    const fav = isFav(id);
+    const btn = document.getElementById("modalFavBtn");
+    const txt = document.getElementById("modalFavText");
+    btn.classList.toggle("is-fav", fav);
+    txt.textContent = fav ? "찜해 둔 아이템" : "찜하기";
+  }
+
+  function openModal(id) {
+    const item = ITEMS.find(it => it.id === id);
+    if (!item) return;
+    activeModalId = id;
+    document.getElementById("modalImg").src = item.img;
+    document.getElementById("modalImg").alt = `${item.brand} ${item.name}`;
+    document.getElementById("modalCat").textContent = item.category;
+    document.getElementById("modalBrand").textContent = item.brand;
+    document.getElementById("modalTitle").textContent = item.name;
+    document.getElementById("modalDesc").textContent = item.desc;
+    syncModalFav(id);
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+
+  function closeModal() {
+    activeModalId = null;
+    document.getElementById("modalBackdrop").classList.remove("open");
+  }
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("modalBackdrop")) closeModal();
+  });
+  document.getElementById("modalFavBtn").addEventListener("click", () => {
+    if (activeModalId) toggleFav(activeModalId);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  renderFilters();
+  renderGrid();
+</script>
+</body>
+</html>
